@@ -31,7 +31,6 @@ After first flash, updates can go over WiFi via ArduinoOTA. Debug serial runs at
 - **WiFi**: `WiFiManager` captive portal (AP `ESP8266-Rocky`, 180 s timeout) in `setup()`; the sketch continues without WiFi if it never connects.
 - **HTTP**: `GET /` on port 80 returns state as JSON; `?time=<ms>` sets `grindTime`.
 
-## Known quirks (verify before relying on them)
+## Persistence
 
-- `grindTime` is saved with `prefs.putULong(...)` but `prefs.begin()` is never called and the value is never read back in `setup()`, so the setting does not persist across reboots. Also, `Preferences` is an ESP32 API; the ESP8266 core does not ship it.
-- `?time=` is not validated (`toInt()` of garbage yields 0).
+`grindTime` is stored in EEPROM (flash-emulated, 4 bytes at offset 0), loaded in `setup()` and written on `?time=`. Values outside 1..`MAX_GRIND_TIME` (60 s) are rejected on write and ignored on load, falling back to the 17 s default. `Preferences` is ESP32-only; don't reintroduce it.

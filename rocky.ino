@@ -6,8 +6,8 @@
 #define DEBUG_PRINTF(...)
 #endif
 
-#include <Preferences.h>
-Preferences prefs;
+#include <EEPROM.h> // Preferences is ESP32-only; ESP8266 core ships EEPROM
+#define MAX_GRIND_TIME 60000L
 
 #include <WiFiManager.h>
 #include <ESP8266WebServer.h>
@@ -34,6 +34,11 @@ void setup() {
 #ifdef DEBUG_SERIAL
   Serial.begin(230400);
 #endif
+
+  EEPROM.begin(sizeof(grindTime));
+  unsigned long saved;
+  EEPROM.get(0, saved);
+  if (saved > 0 && saved <= MAX_GRIND_TIME) grindTime = saved; // erased flash reads 0xFFFFFFFF -> keep default
 
   pinMode(BUTTON_PIN, INPUT);
   pinMode(RELAY_PIN, OUTPUT);
@@ -91,8 +96,14 @@ void loop() {
 
 void printGrindTime() {
   if (server.hasArg("time")) {
-    grindTime = server.arg("time").toInt();
-    prefs.putULong("grindTime", grindTime);
+    long t = server.arg("time").toInt();
+    if (t <= 0 || t > MAX_GRIND_TIME) {
+      server.send(400, "text/plain", "time must be 1.." + String(MAX_GRIND_TIME) + " ms");
+      return;
+    }
+    grindTime = t;
+    EEPROM.put(0, grindTime);
+    EEPROM.commit();
   }
   char buffer[320];
   sprintf(buffer, "{\"time\": %ld, \"lastDownMillis\": %ld, \"lastUpMillis\": %ld, \"grindStop\": %ld}", grindTime, lastDownMillis, lastUpMillis, grindStop);
