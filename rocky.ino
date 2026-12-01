@@ -1,0 +1,111 @@
+#define DEBUG_SERIAL
+
+#ifdef DEBUG_SERIAL
+#define DEBUG_PRINTF(...) Serial.printf(__VA_ARGS__)
+#else
+#define DEBUG_PRINTF(...)
+#endif
+
+#include <Preferences.h>
+Preferences prefs;
+
+#include <WiFiManager.h>
+#include <ESP8266WebServer.h>
+#include <ArduinoOTA.h>
+
+// Wemos D1 mini: TEMP_INPUT_PIN = D2 = GPIO-04, RELAY_PIN = 2
+//#define BUTTON_PIN 4
+//#define RELAY_PIN LED_BUILTIN
+
+// Sonoff Mini
+#define BUTTON_PIN 4 // Basic uses GPIO-02 
+#define RELAY_PIN 12
+
+byte button = HIGH;
+byte relay = LOW;
+unsigned long grindStop = 0L;
+unsigned long lastUpMillis = 0L;
+unsigned long lastDownMillis = 0L;
+unsigned long grindTime = 17000L;
+
+ESP8266WebServer server(80);
+
+void setup() {
+#ifdef DEBUG_SERIAL
+  Serial.begin(230400);
+#endif
+
+  pinMode(BUTTON_PIN, INPUT);
+  pinMode(RELAY_PIN, OUTPUT);
+  relayOff();
+
+  WiFiManager wifiManager;
+  wifiManager.setConfigPortalTimeout(180);
+  wifiManager.autoConnect("ESP8266-Rocky", "12345678");
+  for (int n=0; n<10 && WiFi.status() != WL_CONNECTED; n++) {
+    delay(1000);
+  }
+
+  DEBUG_PRINTF("Wifi status: %d\n", WiFi.status());
+  ArduinoOTA.begin();
+  server.on("/", printGrindTime);
+  server.begin();
+}
+
+void loop() {
+  ArduinoOTA.handle();
+  server.handleClient();
+  unsigned long now = millis();
+  byte b = digitalRead(BUTTON_PIN);
+  if (b != button) {
+    button = b;
+    if (now - 100 > max(lastUpMillis,lastDownMillis)) {
+      if (b == LOW) {
+        lastDownMillis = now;
+        DEBUG_PRINTF("Button down at %ld\n", now);
+        if (relay == LOW) {
+          grindStop = now + grindTime;
+          DEBUG_PRINTF("Start grind, time is %ld, finish at %ld\n", grindTime, grindStop);
+          relayOn();
+        } else {
+          DEBUG_PRINTF("Button pressed while grinding, stopping.");
+          relayOff();
+        }
+      } else {
+        lastUpMillis = now;
+        DEBUG_PRINTF("Button up at %ld\n", now);
+        if (lastUpMillis - lastDownMillis > 2000L) {
+          relayOff();
+        } else {
+          DEBUG_PRINTF("Button released (less than 2 sec)");
+        }
+      }
+    }
+  } else {
+    if (relay == HIGH && now > grindStop && lastUpMillis > lastDownMillis) {
+      DEBUG_PRINTF("Grinding done. Now: %ld, grindStop: %ld\n", now, grindStop);
+      relayOff();
+    }
+  }
+}
+
+void printGrindTime() {
+  if (server.hasArg("time")) {
+    grindTime = server.arg("time").toInt();
+    prefs.putULong("grindTime", grindTime);
+  }
+  char buffer[320];
+  sprintf(buffer, "{\"time\": %ld, \"lastDownMillis\": %ld, \"lastUpMillis\": %ld, \"grindStop\": %ld}", grindTime, lastDownMillis, lastUpMillis, grindStop);
+  server.send(200, "application/json", buffer);
+}
+
+void relayOn() {
+  digitalWrite(RELAY_PIN, HIGH); // on
+  relay = HIGH;
+}
+
+
+void relayOff() {
+  digitalWrite(RELAY_PIN, LOW); // off
+  relay = LOW;
+}
