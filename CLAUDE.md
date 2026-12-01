@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Single-file ESP8266 Arduino sketch (`rocky.ino`) that turns a Sonoff Mini (or Wemos D1 mini) into a timed coffee-grinder controller: a button press switches a relay on for `grindTime` ms, then off. No build system in the repo; it is built and flashed with the Arduino IDE or `arduino-cli` (ESP8266 core). Required libraries: WiFiManager, ArduinoOTA (bundled with the core), ESP8266WebServer, Preferences.
+Single-file ESP8266/ESP32 Arduino sketch (`#if defined(ESP32)` selects `WebServer`, AP name and pins; ESP32 pins are placeholders) (`rocky.ino`) that turns a Sonoff Mini (or Wemos D1 mini) into a timed coffee-grinder controller: a button press switches a relay on for `grindTime` ms, then off. No build system in the repo; it is built and flashed with the Arduino IDE or `arduino-cli` (ESP8266 core). Required libraries: WiFiManager, ArduinoOTA (bundled with the core), ESP8266WebServer/WebServer, EEPROM (all bundled with the core).
 
 No tests or linter exist.
 
@@ -28,9 +28,9 @@ After first flash, updates can go over WiFi via ArduinoOTA. Debug serial runs at
   - Release after a hold >2 s → relay off (manual hold-to-grind override).
   - Otherwise relay auto-off once `now > grindStop` and the button is up.
   - Edges within 100 ms of the previous edge are ignored (debounce).
-- **WiFi**: `WiFiManager` captive portal (AP `ESP8266-Rocky`, 180 s timeout) in `setup()`; the sketch continues without WiFi if it never connects.
+- **WiFi**: `WiFiManager` captive portal (AP `ESP8266-Rocky` / `ESP32-Rocky`, 180 s timeout) in `setup()`; the sketch continues without WiFi if it never connects.
 - **HTTP**: `GET /` on port 80 returns state as JSON; `?time=<ms>` sets `grindTime`.
 
 ## Persistence
 
-`grindTime` is stored in EEPROM (flash-emulated, 4 bytes at offset 0), loaded in `setup()` and written on `?time=`. Values outside 1..`MAX_GRIND_TIME` (60 s) are rejected on write and ignored on load, falling back to the 17 s default. `Preferences` is ESP32-only; don't reintroduce it.
+`grindTime` is stored in EEPROM (flash-emulated, 4 bytes at offset 0), loaded in `setup()` and written on `?time=`. Values outside 1..`MAX_GRIND_TIME` (60 s) are rejected on write and ignored on load, falling back to the 24 s default. `Preferences` is ESP32-only; don't reintroduce it.

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 620" width="860" height="620" font-family="Helvetica, Arial, sans-serif">
+  <style>
+    .w{fill:none;stroke-width:2.5}
+    .brown{stroke:#8b5a2b}.blue{stroke:#1e5aa8}.black{stroke:#222}.red{stroke:#c0392b}.earth{stroke:#2e8b3a}.sig{stroke:#7a3fb5}
+    .t{font-size:14px;fill:#222}.s{font-size:12px;fill:#555}.b{font-size:16px;font-weight:bold;fill:#222}
+    .d{fill:#222}
+  </style>
+  <rect width="860" height="620" fill="#fff"/>
+  <text x="430" y="30" text-anchor="middle" class="b">Rocky with Sonoff Mini - modified wiring</text>
+  <text x="430" y="50" text-anchor="middle" class="s">The relay switches the motor; the original push-button PS only signals the Sonoff (S1/S2). Not to scale.</text>
+
+  <!-- supply cable -->
+  <rect x="30" y="80" width="90" height="480" fill="#f4f4f4" stroke="#888"/>
+  <text x="75" y="100" text-anchor="middle" class="t">Mains cable</text>
+  <text x="75" y="150" text-anchor="middle" class="s">brown</text>
+  <text x="75" y="230" text-anchor="middle" class="s">blue</text>
+  <text x="75" y="570" text-anchor="middle" class="s"> </text>
+  <text x="75" y="525" text-anchor="middle" class="s">green/yellow</text>
+  <text x="75" y="540" text-anchor="middle" class="s">earth</text>
+
+  <!-- brown: IG -> Sonoff L -->
+  <path class="w brown" d="M120 120 H170"/>
+  <circle cx="170" cy="120" r="4" class="d"/><circle cx="230" cy="120" r="4" class="d"/>
+  <path class="w black" d="M170 120 L224 100"/>
+  <path class="w black" d="M230 120 H330"/>
+  <text x="200" y="85" text-anchor="middle" class="t">IG</text>
+  <text x="200" y="145" text-anchor="middle" class="s">main switch</text>
+
+  <!-- Sonoff -->
+  <rect x="330" y="80" width="200" height="300" rx="10" fill="#e8f1fb" stroke="#1e5aa8" stroke-width="2"/>
+  <text x="430" y="215" text-anchor="middle" class="b">Sonoff Mini</text>
+  <text x="430" y="235" text-anchor="middle" class="s">ESP + relay</text>
+  <text x="340" y="124" class="t">L</text><text x="340" y="204" class="t">N</text>
+  <text x="520" y="124" text-anchor="end" class="t">O (relay out)</text>
+  <text x="400" y="366" text-anchor="middle" class="t">S1</text><text x="460" y="366" text-anchor="middle" class="t">S2</text>
+
+  <!-- blue: supply -> Sonoff N, and on to motor B + capacitor -->
+  <path class="w blue" d="M120 200 H330"/>
+  <path class="w blue" d="M290 200 V480 H650 V305 H690"/>
+  <circle cx="290" cy="200" r="4" class="d"/>
+  <circle cx="600" cy="480" r="4" class="d"/>
+
+  <!-- relay out -> motor N -->
+  <path class="w black" d="M530 120 H580 V215 H690"/>
+  <text x="610" y="110" class="s">black - motor common</text>
+
+  <!-- PS on S1/S2 -->
+  <path class="w sig" d="M400 380 V430 M460 380 V430"/>
+  <circle cx="400" cy="430" r="4" class="d"/><circle cx="460" cy="430" r="4" class="d"/>
+  <path class="w sig" d="M400 430 L454 412"/>
+  <text x="430" y="458" text-anchor="middle" class="t">PS</text>
+  <text x="200" y="415" text-anchor="middle" class="s">original start push-button,</text>
+  <text x="200" y="430" text-anchor="middle" class="s">now wired to S1/S2 only</text>
+  <path d="M290 422 H395" stroke="#999" stroke-dasharray="3 3" fill="none"/>
+
+  <!-- capacitor between blue bus and R -->
+  <path class="w red" d="M690 260 H600 V340"/>
+  <path class="w blue" d="M600 372 V480"/>
+  <path d="M585 350 H615 M585 362 H615" stroke="#222" stroke-width="3"/>
+  <text x="570" y="360" text-anchor="end" class="t">C</text>
+
+  <!-- motor -->
+  <circle cx="760" cy="260" r="70" fill="#fafafa" stroke="#222" stroke-width="2.5"/>
+  <text x="762" y="266" text-anchor="middle" class="b">M~</text>
+  <text x="762" y="286" text-anchor="middle" class="s">MT motor</text>
+  <text x="700" y="211" class="s">black</text><text x="700" y="256" class="s">red</text><text x="700" y="301" class="s">blue</text>
+
+  <!-- earth -->
+  <path class="w earth" d="M120 540 H760"/>
+  <path class="w earth" stroke-dasharray="6 4" d="M760 330 V540"/>
+  <path class="w earth" d="M745 540 V555 M735 555 H755 M739 562 H751"/>
+  <text x="700" y="582" class="s">earth</text>
+
+  <text x="150" y="605" class="s">Sonoff N and the motor's blue wire and capacitor share the same supply conductor; the relay switches the other one (via IG).</text>
+</svg>

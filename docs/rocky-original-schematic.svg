@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 580" width="760" height="580" font-family="Helvetica, Arial, sans-serif">
+  <style>
+    .w{fill:none;stroke-width:2.5}
+    .brown{stroke:#8b5a2b}.blue{stroke:#1e5aa8}.black{stroke:#222}.red{stroke:#c0392b}.earth{stroke:#2e8b3a}
+    .t{font-size:14px;fill:#222}.s{font-size:12px;fill:#555}.b{font-size:16px;font-weight:bold;fill:#222}
+    .d{fill:#222}
+  </style>
+  <rect width="760" height="580" fill="#fff"/>
+  <text x="380" y="30" text-anchor="middle" class="b">Rancilio Rocky SD (230 V) - original wiring, simplified</text>
+  <text x="380" y="50" text-anchor="middle" class="s">Redrawn from Rancilio schematic Se_638 (rev. AE). Not to scale; wire colours as in the original.</text>
+
+  <!-- supply cable -->
+  <rect x="30" y="80" width="100" height="460" fill="#f4f4f4" stroke="#888"/>
+  <text x="80" y="100" text-anchor="middle" class="t">Mains cable</text>
+  <text x="80" y="170" text-anchor="middle" class="s">brown</text>
+  <text x="80" y="390" text-anchor="middle" class="s">blue</text>
+  <text x="80" y="490" text-anchor="middle" class="s">green/yellow</text>
+  <text x="80" y="505" text-anchor="middle" class="s">earth</text>
+
+  <!-- brown line: IG -> PS -> motor N -->
+  <path class="w brown" d="M130 120 H190"/>
+  <path class="w black" d="M250 120 H310 M390 120 H470 V215 H535"/>
+  <circle cx="190" cy="120" r="4" class="d"/><circle cx="250" cy="120" r="4" class="d"/>
+  <path class="w black" d="M190 120 L244 100"/>
+  <text x="220" y="85" text-anchor="middle" class="t">IG</text>
+  <text x="220" y="145" text-anchor="middle" class="s">main switch</text>
+
+  <rect x="300" y="90" width="100" height="60" fill="none" stroke="#555" stroke-dasharray="5 4"/>
+  <circle cx="318" cy="120" r="4" class="d"/><circle cx="382" cy="120" r="4" class="d"/>
+  <path class="w black" d="M318 120 L376 100"/>
+  <text x="350" y="75" text-anchor="middle" class="t">PS</text>
+  <text x="350" y="170" text-anchor="middle" class="s">start push-button</text>
+  <text x="350" y="185" text-anchor="middle" class="s">(Rocky SD only)</text>
+  <text x="500" y="110" class="s">black</text>
+
+  <!-- blue bus -->
+  <path class="w blue" d="M130 400 H470 V305 H535"/>
+  <circle cx="420" cy="400" r="4" class="d"/>
+
+  <!-- capacitor between blue bus and R -->
+  <path class="w red" d="M535 260 H420 V320"/>
+  <path class="w blue" d="M420 332 V400"/>
+  <path d="M405 320 H435 M405 332 H435" stroke="#222" stroke-width="3"/>
+  <text x="365" y="330" text-anchor="end" class="t">C</text>
+  <text x="365" y="346" text-anchor="end" class="s">capacitor</text>
+
+  <!-- motor -->
+  <circle cx="600" cy="260" r="70" fill="#fafafa" stroke="#222" stroke-width="2.5"/>
+  <text x="602" y="266" text-anchor="middle" class="b">M~</text>
+  <text x="602" y="286" text-anchor="middle" class="s">MT motor</text>
+  <text x="545" y="211" class="s">black</text><text x="545" y="256" class="s">red</text><text x="545" y="301" class="s">blue</text>
+
+  <!-- earth -->
+  <path class="w earth" d="M130 500 H760"/>
+  <path class="w earth" stroke-dasharray="6 4" d="M600 330 V500"/>
+  <path class="w earth" d="M745 500 V515 M735 515 H755 M739 522 H751"/>
+  <text x="560" y="525" class="s">earth</text>
+
+  <!-- legend -->
+  <text x="150" y="560" class="s">The motor is a capacitor-run single-phase motor: black + blue = run winding, red = start winding via capacitor C.</text>
+</svg>

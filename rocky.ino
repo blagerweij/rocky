@@ -10,25 +10,34 @@
 #define MAX_GRIND_TIME 60000L
 
 #include <WiFiManager.h>
-#include <ESP8266WebServer.h>
 #include <ArduinoOTA.h>
-
+#if defined(ESP32)
+#include <WebServer.h>
+#define AP_NAME "ESP32-Rocky"
+// ESP32 dev board: adjust to your wiring
+#define BUTTON_PIN 4
+#define RELAY_PIN 2
+#else
+#include <ESP8266WebServer.h>
+#define WebServer ESP8266WebServer
+#define AP_NAME "ESP8266-Rocky"
 // Wemos D1 mini: TEMP_INPUT_PIN = D2 = GPIO-04, RELAY_PIN = 2
 //#define BUTTON_PIN 4
 //#define RELAY_PIN LED_BUILTIN
 
 // Sonoff Mini
-#define BUTTON_PIN 4 // Basic uses GPIO-02 
+#define BUTTON_PIN 4 // Basic uses GPIO-02
 #define RELAY_PIN 12
+#endif
 
 byte button = HIGH;
 byte relay = LOW;
 unsigned long grindStop = 0L;
 unsigned long lastUpMillis = 0L;
 unsigned long lastDownMillis = 0L;
-unsigned long grindTime = 17000L;
+unsigned long grindTime = 24000L;
 
-ESP8266WebServer server(80);
+WebServer server(80);
 
 void setup() {
 #ifdef DEBUG_SERIAL
@@ -46,7 +55,7 @@ void setup() {
 
   WiFiManager wifiManager;
   wifiManager.setConfigPortalTimeout(180);
-  wifiManager.autoConnect("ESP8266-Rocky", "12345678");
+  wifiManager.autoConnect(AP_NAME, "12345678");
   for (int n=0; n<10 && WiFi.status() != WL_CONNECTED; n++) {
     delay(1000);
   }
