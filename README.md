@@ -58,6 +58,14 @@ Because the motor is just a load across the two supply conductors, it does not m
 
 Check terminal names against the silkscreen on your Sonoff and its datasheet; the diagram is simplified.
 
+### The finished modification
+
+![Sonoff Mini installed inside the Rocky](docs/rocky-mod.jpg)
+
+The Sonoff Mini (white box, bottom left) sits next to the motor capacitor. The original push-button on the front of the machine is wired to its S1/S2 terminals, and its relay output feeds the grinder motor through the existing rocker switch wiring.
+
+The modification is **fully reversible**: no wires are cut or replaced, only existing connections are rewired. To restore the original behaviour, remove the Sonoff and reconnect the push-button and the motor feed as in the original wiring above.
+
 > **Warning: check whether your switch input is dry or live.** The Sonoff Mini's S1/S2 input is a *dry contact*: it only senses a closed or open loop, so a plain push-button can be connected to it. Some other Sonoff devices (for example the Sonoff Dual) use a *live* switch input: S1 is fed from the mains live wire. Connecting the push-button to a live input puts mains voltage on the button wiring, and a Dual-type device would also need different firmware pins. Before wiring, read the datasheet of your exact device and measure with a multimeter, with the grinder unplugged for wiring and only measured by someone qualified, that the switch terminals carry no mains voltage. If the input is live, do not reuse the original button wiring without proper insulation and a qualified review.
 
 ### Safety
